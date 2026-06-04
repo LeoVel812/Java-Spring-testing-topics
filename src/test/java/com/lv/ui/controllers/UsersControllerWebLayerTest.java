@@ -1,6 +1,11 @@
 package com.lv.ui.controllers;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.RequestBuilder;
 import tools.jackson.databind.ObjectMapper;
 import com.lv.service.UsersService;
 import com.lv.shared.UserDto;
@@ -10,9 +15,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration;
-import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
-import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -22,11 +24,14 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // Only UsersController endpoints
 @WebMvcTest(controllers = UsersController.class) // use only this to enable web layer tests (slice test)
@@ -54,18 +59,24 @@ class UsersControllerWebLayerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private UserDetailsRequestModel userDetailsRequestModel;
 
-    @Test
-    @DisplayName("Test for POST /users endpoint, a user should be created")
-    void testCreateUser_whenValidUseDetails_userGetsCreated() throws Exception {
-        // Arrange:
-        UserDetailsRequestModel userDetailsRequestModel = UserDetailsRequestModel.builder()
+    @BeforeEach
+    void setUp() {
+        userDetailsRequestModel = UserDetailsRequestModel.builder()
                 .firstName("Leon")
                 .lastName("Vel")
                 .email("leonvel@test.com")
                 .password("dummyPsswd")
                 .repeatPassword("dummyPsswd")
                 .build();
+    }
+
+
+    @Test
+    @DisplayName("Test for POST /users endpoint, a user should be created")
+    void testCreateUser_whenValidUseDetails_userGetsCreated() throws Exception {
+        // Arrange:
 
 //        UserDto userDto = UserDto.builder()
 //                .firstName("Leon")
@@ -102,5 +113,47 @@ class UsersControllerWebLayerTest {
         assertEquals(userDetailsRequestModel.getLastName(), createdUser.getLastName(), "Last name doesn't match");
         assertEquals(userDetailsRequestModel.getEmail(), createdUser.getEmail(), "Email doesn't match");
         assertFalse(createdUser.getUserId().isEmpty(), "User ID is empty");
+    }
+
+    @ParameterizedTest(name = "{index} => {0}")
+    @MethodSource("provideInvalidUserDetails")
+    @DisplayName("Test /users with invalid input - Should return 400 Bad Request")
+    void testCreateUser_whenInputIsInvalid_returns400BadRequest(String description, UserDetailsRequestModel invalidModel) throws Exception {
+        // Arrange & Act
+        RequestBuilder requestBuilder = MockMvcRequestBuilders.post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidModel));
+
+        // Assert
+        mockMvc.perform(requestBuilder)
+                .andExpect(status().isBadRequest());
+    }
+
+    private static Stream<Arguments> provideInvalidUserDetails() {
+        UserDetailsRequestModel base = UserDetailsRequestModel.builder()
+                .firstName("Leon")
+                .lastName("Vel")
+                .email("leonvel@test.com")
+                .password("password123")
+                .repeatPassword("password123")
+                .build();
+
+        return Stream.of(
+                Arguments.of("First name too short", copyWith(base, m -> m.setFirstName("L"))),
+                Arguments.of("Last name too short", copyWith(base, m -> m.setLastName("V"))),
+                Arguments.of("Email format invalid", copyWith(base, m -> m.setEmail("not-an-email"))),
+                Arguments.of("Password too short", copyWith(base, m -> m.setPassword("short"))),
+                Arguments.of("Password too long", copyWith(base, m -> m.setPassword("thisPasswordIsWayTooLongToBeValidForThisSystem")))
+        );
+    }
+
+    private static UserDetailsRequestModel copyWith(UserDetailsRequestModel base, Consumer<UserDetailsRequestModel> modifier) {
+        UserDetailsRequestModel copy = UserDetailsRequestModel.builder()
+                .firstName(base.getFirstName()).lastName(base.getLastName())
+                .email(base.getEmail()).password(base.getPassword())
+                .repeatPassword(base.getRepeatPassword()).build();
+        modifier.accept(copy);
+        return copy;
     }
 }
