@@ -1,5 +1,15 @@
 package com.lv.shared;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+// Both constructors to be able to use builder pattern (lombok annotation)
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class UserDto {
 
     private long id;
