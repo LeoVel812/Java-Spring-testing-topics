@@ -213,4 +213,53 @@
         </plugins>
     </build>
 
+    <profiles>
+        <!-- Profile for H2 (Active by default or via -Ddb=h2) -->
+        <profile>
+            <id>h2</id>
+            <activation>
+                <property>
+                    <name>db</name>
+                    <value>h2</value>
+                </property>
+                <!-- This makes it the default if no property is provided -->
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <groups>h2-test</groups>
+                            <excludedGroups>containers</excludedGroups>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Profile for MySQL/Testcontainers (Via -Ddb=mysql) -->
+        <profile>
+            <id>mysql</id>
+            <activation>
+                <property>
+                    <name>db</name>
+                    <value>mysql</value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <groups>containers</groups>
+                            <excludedGroups>h2-test</excludedGroups>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

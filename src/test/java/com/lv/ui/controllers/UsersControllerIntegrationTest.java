@@ -45,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 // To keep data between tests(keep authorizationToken value from test 4 and use it on 5):
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Slf4j
+@Tag("h2-test")
 class UsersControllerIntegrationTest {
 
     @Value("${server.port}")

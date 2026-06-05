@@ -1,6 +1,7 @@
 package com.lv.ui.controllers;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -47,6 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // MockitoBean class level: and also add @Autowired to the intended bean
 //@MockitoBean(types = {UsersServiceImpl.class})
 @TestPropertySource(locations = "classpath:application-test.properties")
+@Tag("h2-test")
 class UsersControllerWebLayerTest {
     @Autowired
     private MockMvc mockMvc;
