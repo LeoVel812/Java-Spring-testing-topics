@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.RequestBuilder;
 import tools.jackson.databind.ObjectMapper;
 import com.lv.service.UsersService;
@@ -41,9 +42,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 //                SecurityFilterAutoConfiguration.class
 //        })
 //Without Spring Security another way:
-@AutoConfigureMockMvc(addFilters = false) // use only this to enable web layer tests (slice test), this disables all filters correctly
+@AutoConfigureMockMvc(addFilters = false)
+// use only this to enable web layer tests (slice test), this disables all filters correctly
 // MockitoBean class level: and also add @Autowired to the intended bean
 //@MockitoBean(types = {UsersServiceImpl.class})
+@TestPropertySource(locations = "classpath:application-test.properties")
 class UsersControllerWebLayerTest {
     @Autowired
     private MockMvc mockMvc;

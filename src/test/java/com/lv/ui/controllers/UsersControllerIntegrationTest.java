@@ -18,6 +18,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.Objects;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 //        , properties = {"server.port=8887", "hostname=192.168.0.2"} // this overrides the port in the application.properties
 )
 // Second way:
-//@TestPropertySource(locations = "classpath:application-test.properties"
+@TestPropertySource(locations = "classpath:application-test.properties")
 // Third way:
 //       , properties = {"server.port=8885"}
 //)
