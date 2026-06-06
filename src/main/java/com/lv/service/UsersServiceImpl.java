@@ -52,14 +52,15 @@ public class UsersServiceImpl implements UsersService {
     public List<UserDto> getUsers(int page, int limit) {
         List<UserDto> returnValue;
 
-        if (page > 0) page -=1;
+        if (page > 0) page -= 1;
 
         Pageable pageableRequest = PageRequest.of(page, limit);
 
         Page<UserEntity> usersPage = usersRepository.findAll(pageableRequest);
         List<UserEntity> users = usersPage.getContent();
 
-        Type listType = new TypeToken<List<UserDto>>() {}.getType();
+        Type listType = new TypeToken<List<UserDto>>() {
+        }.getType();
         returnValue = new ModelMapper().map(users, listType);
 
         return returnValue;
@@ -74,6 +75,17 @@ public class UsersServiceImpl implements UsersService {
 
         UserDto returnValue = new UserDto();
         BeanUtils.copyProperties(userEntity, returnValue);
+
+        return returnValue;
+    }
+
+    @Override
+    public UserDto getUserByUserId(String userId) {
+        UserEntity storedUserEntity = usersRepository.findByUserId(userId);
+        if (storedUserEntity == null) throw new UsersServiceException("user not found");
+
+        UserDto returnValue = new UserDto();
+        BeanUtils.copyProperties(storedUserEntity, returnValue);
 
         return returnValue;
     }
